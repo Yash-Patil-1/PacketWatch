@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ report_title }}</title>
+    <style>
+        :root {
+            --critical: #dc3545;
+            --high: #fd7e14;
+            --medium: #ffc107;
+            --low: #28a745;
+            --bg-dark: #0d1117;
+            --bg-card: #161b22;
+            --bg-hover: #1c2333;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b949e;
+            --border: #30363d;
+            --accent: #58a6ff;
+            --success: #3fb950;
+            --warning: #d29922;
+            --danger: #f85149;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            background: linear-gradient(135deg, var(--accent), var(--danger));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            color: var(--text-secondary);
+            font-size: 0.95em;
+        }
+
+        .header .meta span {
+            margin: 0 15px;
+        }
+
+        .header .meta .sep {
+            color: var(--border);
+        }
+
+        /* Summary Cards */
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .card .number {
+            font-size: 2.2em;
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .card .label {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+        }
+
+        .card .sub-label {
+            color: var(--text-secondary);
+            font-size: 0.75em;
+            margin-top: 2px;
+            opacity: 0.7;
+        }
+
+        .card.danger .number { color: var(--danger); }
+        .card.warning .number { color: var(--warning); }
+        .card.success .number { color: var(--success); }
+
+        /* Severity Mini Cards */
+        .severity-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        .sev-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+            border-top: 3px solid var(--border);
+        }
+
+        .sev-card.critical { border-top-color: var(--critical); }
+        .sev-card.high { border-top-color: var(--high); }
+        .sev-card.medium { border-top-color: var(--medium); }
+        .sev-card.low { border-top-color: var(--low); }
+
+        .sev-card .number {
+            font-size: 1.8em;
+            font-weight: 700;
+        }
+
+        .sev-card.critical .number { color: var(--critical); }
+        .sev-card.high .number { color: var(--high); }
+        .sev-card.medium .number { color: var(--medium); }
+        .sev-card.low .number { color: var(--low); }
+
+        .sev-card .label {
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            margin: 30px 0 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--accent);
+            display: inline-block;
+        }
+
+        /* Charts */
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .chart-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .chart-card h3 {
+            color: var(--text-secondary);
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        .chart-card img {
+            width: 100%;
+            height: auto;
+            border-radius: 4px;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+            margin-bottom: 30px;
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .stat-box h3 {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .stat-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 0;
+            font-size: 0.9em;
+        }
+
+        .stat-row .key { color: var(--text-secondary); }
+        .stat-row .value { color: var(--text-primary); font-family: 'SF Mono', monospace; }
+
+        /* IP List */
+        .ip-list {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .ip-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 16px;
+            border-bottom: 1px solid var(--border);
+            transition: background 0.15s;
+        }
+
+        .ip-item:last-child { border-bottom: none; }
+        .ip-item:hover { background: var(--bg-hover); }
+
+        .ip-item .ip {
+            font-family: 'SF Mono', 'Consolas', monospace;
+            color: var(--accent);
+            font-size: 0.9em;
+        }
+
+        .ip-item .count {
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            background: rgba(88,166,255,0.1);
+            padding: 2px 10px;
+            border-radius: 10px;
+        }
+
+        /* Anomaly Table */
+        .anomaly-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-bottom: 30px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .anomaly-table thead {
+            background: var(--bg-card);
+        }
+
+        .anomaly-table th {
+            padding: 12px 16px;
+            text-align: left;
+            font-size: 0.8em;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-secondary);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .anomaly-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9em;
+            vertical-align: top;
+        }
+
+        .anomaly-table tbody tr {
+            transition: background 0.15s;
+        }
+
+        .anomaly-table tbody tr:hover {
+            background: var(--bg-hover);
+        }
+
+        .anomaly-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .anomaly-table .desc-cell {
+            max-width: 300px;
+        }
+
+        .anomaly-table .desc-cell p {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .anomaly-table .desc-cell:hover p {
+            white-space: normal;
+            overflow: visible;
+        }
+
+        .anomaly-table .score-bar {
+            display: inline-block;
+            height: 6px;
+            border-radius: 3px;
+            background: var(--bg-hover);
+            width: 60px;
+            vertical-align: middle;
+            margin-right: 6px;
+        }
+
+        .anomaly-table .score-bar .fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.3s;
+        }
+
+        .anomaly-table .score-val {
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        /* Severity Badges */
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.78em;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .badge.critical { background: rgba(220,53,69,0.15); color: var(--critical); }
+        .badge.high { background: rgba(253,126,20,0.15); color: var(--high); }
+        .badge.medium { background: rgba(255,193,7,0.15); color: var(--medium); }
+        .badge.low { background: rgba(40,167,69,0.15); color: var(--low); }
+
+        .badge.open { background: rgba(88,166,255,0.15); color: var(--accent); }
+
+        /* Detector Tag */
+        .detector-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.78em;
+            font-weight: 500;
+            background: rgba(88,166,255,0.1);
+            color: var(--accent);
+        }
+
+        /* MITRE Code */
+        code {
+            font-family: 'SF Mono', 'Consolas', monospace;
+            font-size: 0.85em;
+            color: var(--text-secondary);
+        }
+
+        /* No Anomalies */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-secondary);
+        }
+
+        .empty-state .icon {
+            font-size: 3em;
+            margin-bottom: 16px;
+        }
+
+        .empty-state h3 {
+            font-size: 1.2em;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-secondary);
+            font-size: 0.85em;
+            border-top: 1px solid var(--border);
+            margin-top: 40px;
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .severity-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .charts-grid {
+                grid-template-columns: 1fr;
+            }
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .header h1 { font-size: 1.5em; }
+        }
+
+        @media (max-width: 600px) {
+            .severity-grid {
+                grid-template-columns: 1fr;
+            }
+            .anomaly-table {
+                font-size: 0.85em;
+            }
+            .anomaly-table th, .anomaly-table td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>{{ report_title }}</h1>
+            <div class="meta">
+                <span>📄 {{ filename }}</span>
+                <span class="sep">•</span>
+                <span>📦 {{ total_packets }} packets</span>
+                <span class="sep">•</span>
+                <span>🔗 {{ total_flows }} flows</span>
+                <span class="sep">•</span>
+                <span>⚠️ {{ total_anomalies }} anomalies</span>
+                {% if duration_str %}
+                <span class="sep">•</span>
+                <span>⏱ {{ duration_str }}</span>
+                {% endif %}
+            </div>
+            <div class="meta" style="margin-top: 8px; font-size: 0.85em;">
+                Generated: {{ generated_at }}
+            </div>
+        </div>
+
+        <!-- Summary Cards -->
+        <div class="summary-grid">
+            <div class="card danger">
+                <div class="number">{{ total_packets }}</div>
+                <div class="label">Total Packets</div>
+                {% if stats.protocols %}
+                <div class="sub-label">{{ stats.protocols | join(', ') }}</div>
+                {% endif %}
+            </div>
+            <div class="card warning">
+                <div class="number">{{ total_flows }}</div>
+                <div class="label">Network Flows</div>
+            </div>
+            <div class="card danger">
+                <div class="number">{{ total_anomalies }}</div>
+                <div class="label">Anomalies Detected</div>
+            </div>
+            <div class="card success">
+                <div class="number">{{ duration_str }}</div>
+                <div class="label">Capture Duration</div>
+                <div class="sub-label">{{ start_time }} — {{ end_time }}</div>
+            </div>
+        </div>
+
+        <!-- Severity Mini Cards -->
+        <div class="severity-grid">
+            {% for sev in severity_order %}
+            <div class="sev-card {{ sev.lower() }}">
+                <div class="number">{{ severity_counts.get(sev, 0) }}</div>
+                <div class="label">{{ sev }}</div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Charts -->
+        {% if charts %}
+        <div class="section-title">📊 Visual Analysis</div>
+        <div class="charts-grid">
+            {% if charts.severity_pie %}
+            <div class="chart-card">
+                <h3>⚠️ Severity Distribution</h3>
+                <img src="{{ charts.severity_pie }}" alt="Severity Pie Chart">
+            </div>
+            {% endif %}
+            {% if charts.detector_breakdown %}
+            <div class="chart-card">
+                <h3>🔍 Anomalies by Detector</h3>
+                <img src="{{ charts.detector_breakdown }}" alt="Detector Breakdown">
+            </div>
+            {% endif %}
+            {% if charts.anomaly_timeline %}
+            <div class="chart-card">
+                <h3>📈 Anomaly Timeline</h3>
+                <img src="{{ charts.anomaly_timeline }}" alt="Anomaly Timeline">
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <!-- PCAP Stats -->
+        <div class="section-title">📋 Capture Details</div>
+        <div class="stats-grid">
+            <div class="stat-box">
+                <h3>Traffic Summary</h3>
+                <div class="stat-row">
+                    <span class="key">Total Packets</span>
+                    <span class="value">{{ stats.get('total_packets', 'N/A') }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="key">Total Flows</span>
+                    <span class="value">{{ stats.get('total_flows', 'N/A') }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="key">Total Bytes</span>
+                    <span class="value">{{ '{:,}'.format(stats.get('total_bytes', 0)) }}</span>
+                </div>
+                <div class="stat-row">
+                    <span class="key">Duration</span>
+                    <span class="value">{{ duration_str }}</span>
+                </div>
+            </div>
+            <div class="stat-box">
+                <h3>Protocol Breakdown</h3>
+                {% for proto in stats.get('protocols', []) %}
+                <div class="stat-row">
+                    <span class="key">{{ proto }}</span>
+                    <span class="value">✓</span>
+                </div>
+                {% else %}
+                <div class="stat-row">
+                    <span class="key" style="color: var(--text-secondary);">No protocols detected</span>
+                </div>
+                {% endfor %}
+                <div class="stat-row" style="margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);">
+                    <span class="key">Reader Backend</span>
+                    <span class="value">{{ stats.get('reader_backend', 'N/A') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Source IPs -->
+        {% if top_source_ips %}
+        <div class="section-title">🎯 Top Source IPs</div>
+        <div class="ip-list">
+            {% for entry in top_source_ips %}
+            <div class="ip-item">
+                <span class="ip">{{ entry.ip }}</span>
+                <span class="count">{{ entry.count }} anomaly{% if entry.count != 1 %}ies{% else %}y{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Top Destination IPs -->
+        {% if top_dest_ips %}
+        <div class="section-title">🎯 Top Destination IPs</div>
+        <div class="ip-list">
+            {% for entry in top_dest_ips %}
+            <div class="ip-item">
+                <span class="ip">{{ entry.ip }}</span>
+                <span class="count">{{ entry.count }} anomaly{% if entry.count != 1 %}ies{% else %}y{% endif %}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Anomaly Details Table -->
+        <div class="section-title">🔍 Anomaly Details</div>
+        <table class="anomaly-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Detector</th>
+                    <th>Severity</th>
+                    <th>Title / Description</th>
+                    <th>Source IP</th>
+                    <th>Dest IP</th>
+                    <th>Score</th>
+                    <th>MITRE</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for anom in anomalies %}
+                <tr>
+                    <td>{{ loop.index }}</td>
+                    <td><span class="detector-tag">{{ detector_names.get(anom.detector, anom.detector) }}</span></td>
+                    <td><span class="badge {{ anom.severity.name.lower() if anom.severity.name else 'open' }}">{{ anom.severity.name.title() if anom.severity.name else anom.severity }}</span></td>
+                    <td class="desc-cell">
+                        <strong>{{ anom.title }}</strong>
+                        <p style="color: var(--text-secondary); font-size: 0.85em; margin-top: 2px;">{{ anom.description[:150] }}</p>
+                    </td>
+                    <td><code>{{ anom.source_ip if anom.source_ip else '—' }}</code></td>
+                    <td><code>{{ anom.destination_ip if anom.destination_ip else '—' }}</code></td>
+                    <td>
+                        <div class="score-bar">
+                            <div class="fill" style="width: {{ anom.score }}%; background: {% if anom.score >= 70 %}var(--critical){% elif anom.score >= 40 %}var(--warning){% else %}var(--success){% endif %};"></div>
+                        </div>
+                        <span class="score-val">{{ anom.score }}</span>
+                    </td>
+                    <td><code>{{ anom.mitre_technique if anom.mitre_technique else '—' }}</code></td>
+                </tr>
+                {% endfor %}
+                {% if not anomalies %}
+                <tr>
+                    <td colspan="8">
+                        <div class="empty-state">
+                            <div class="icon">🛡️</div>
+                            <h3>No Anomalies Detected</h3>
+                            <p>All network traffic appears benign.</p>
+                        </div>
+                    </td>
+                </tr>
+                {% endif %}
+            </tbody>
+        </table>
+
+        <!-- Footer -->
+        <div class="footer">
+            Generated by <strong>PacketWatch</strong> v1.0.0 &bull; {{ generated_at }} &bull; Part of the SOC Portfolio
+        </div>
+    </div>
+</body>
+</html>
